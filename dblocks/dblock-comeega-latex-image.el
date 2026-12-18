@@ -333,6 +333,9 @@ and side-effects are documented here
      ))
 
 
+(defvar b:lcnt:photo:audioSpan nil "The album's :audioSpan, bound while its photos are written.")
+(defvar b:lcnt:photo:audioSpanSrc nil "The album's :audioSpanSrc, for its first photo only.")
+
 ;;;#+BEGIN:  b:elisp:defs/dblockDefun :defName "org-dblock-write:b:lcnt:photo:full/filePath" :advice ("bx:dblock:control|wrapper")
 (orgCmntBegin "
 *  _[[elisp:(blee:menu-sel:outline:popupMenu)][±]]_ _[[elisp:(blee:menu-sel:navigation:popupMenu)][Ξ]]_ [[elisp:(outline-show-branches+toggle)][|=]] [[elisp:(bx:orgm:indirectBufOther)][|>]] *[[elisp:(blee:ppmm:org-mode-toggle)][|N]]*  dblockDfn  [[elisp:(outline-show-subtree+toggle)][||]]  <<org-dblock-write:b:lcnt:photo:full/filePath>> ~advice=(bx:dblock:control|wrapper)~  [[elisp:(org-cycle)][| ]]
@@ -411,6 +414,11 @@ and side-effects are documented here
     (setq <params (plist-put <params ':fragile "true"))
     (setq <params (plist-put <params ':label (s-lex-format "${$fileNameEncoded}")))
     ;; (setq <params (plist-put <params ':title (s-lex-format "${$fileNameEncoded}")))
+    (when (and b:lcnt:photo:audioSpan (not (plist-get <params :audioSpan)))
+      (setq <params (plist-put <params ':audioSpan b:lcnt:photo:audioSpan))
+      (when b:lcnt:photo:audioSpanSrc   ;; on the album's first frame only
+        (setq <params (plist-put <params ':audioSpanSrc b:lcnt:photo:audioSpanSrc))
+        (setq b:lcnt:photo:audioSpanSrc nil)))
 
 
     (b:lcnt:pres:commonDblock:outComment/begin <params)
@@ -546,6 +554,10 @@ and side-effects are documented here
          (<albumFile (or (plist-get <params :albumFile) ""))
          (<comment (or (plist-get <params :comment) ""))
          (<resolution (plistGetOrDef <params :resolution "default"))
+         ;; A span track over the album's frames (RevealAudioSpanSlides): :audioSpan for each photo
+         ;; without its own, :audioSpanSrc on the first of them (the album .el is generated: not per entry)
+         (b:lcnt:photo:audioSpan (plist-get <params :audioSpan))
+         (b:lcnt:photo:audioSpanSrc (plist-get <params :audioSpanSrc))
          ($sexps)
          )
     (setq b:lcnt:photo:resolution <resolution)
@@ -566,18 +578,18 @@ and side-effects are documented here
   " #+begin_org
 ** DocStr:
 https://emacs.stackexchange.com/questions/33586/how-to-read-elisp-file-into-s-expression
+Not visited with find-file: emacs-lisp-mode's hook would set the global org-dblock-start-re
+to ;;;#+BEGIN in the middle of a LaTeX buffer's dblock update (Dynamic block not terminated).
 #+end_org "
  (let
      ((sexps '())
-      (sexp)
-      (buf (find-file-noselect <fileName)))
-   (with-current-buffer buf
+      (sexp))
+   (with-temp-buffer
+     (insert-file-contents <fileName)
      (goto-char (point-min))
      (ignore-errors
-       (while (setq sexp (read buf))
-         (message "%s" sexp)
+       (while (setq sexp (read (current-buffer)))
          (push sexp sexps))))
-   (kill-buffer buf)
    (reverse sexps)))
 
 

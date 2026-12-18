@@ -249,6 +249,8 @@ and side-effects are documented here
          (<frameFragile (or (plist-get <params :fragile) "UnSpecified"))
          (<frameOptions (or (plist-get <params :options) "UnSpecified"))
          (<frameAudio (or (plist-get <params :audio) "UnSpecified"))
+         (<frameAudioSpan (or (plist-get <params :audioSpan) "UnSpecified"))
+         (<frameAudioSpanSrc (or (plist-get <params :audioSpanSrc) "UnSpecified"))
          (<frameTransition (or (plist-get <params :transition) "UnSpecified"))
          (<frameOnLeave (or (plist-get <params :onLeave) "UnSpecified"))
          ($frameOptionsStr "")
@@ -305,6 +307,14 @@ and side-effects are documented here
         (insert (s-lex-format "\
     \\frameaudio{\"audio/${$frameLabelEncoded}.mp3\"}\n")))
       )
+
+    ;; A span track over consecutive frames (RevealAudioSpanSlides): beamer.hva prints the
+    ;; data-audio-span attributes; audioProc.spcs (audioBuild) supplies the start times and the
+    ;; track, :audioSpanSrc (relative to audio/, on the span's first frame) or span-<id>.mp3.
+    (when (not (equal <frameAudioSpan "UnSpecified"))
+      (let (($srcOpt (if (equal <frameAudioSpanSrc "UnSpecified") "" (s-lex-format "[${<frameAudioSpanSrc}]"))))
+        (insert (s-lex-format "\
+    \\frameaudiospan${$srcOpt}{${<frameAudioSpan}}{${$frameLabelEncoded}}\n"))))
 
     ;;
     ;; If Title is not specified, it is passed in as blank
@@ -563,6 +573,8 @@ and side-effects are documented here
          (<frameFragile (or (plist-get <params :fragile) "UnSpecified"))
          (<frameOptions (or (plist-get <params :options) "UnSpecified"))
          (<frameAudio (or (plist-get <params :audio) "UnSpecified"))
+         (<frameAudioSpan (or (plist-get <params :audioSpan) "UnSpecified"))
+         (<frameAudioSpanSrc (or (plist-get <params :audioSpanSrc) "UnSpecified"))
          (<frameTransition (or (plist-get <params :transition) "UnSpecified"))
          (<frameOnLeave (or (plist-get <params :onLeave) "UnSpecified"))
          (<beamer (or (plist-get <params :beamer) "regular"))
@@ -627,6 +639,14 @@ and side-effects are documented here
           (insert (s-lex-format "\
     \\frameaudio{\"audio/${$frameLabelEncoded}.mp3\"}\n")))
         ))
+
+    ;; A span track over consecutive frames (RevealAudioSpanSlides): beamer.hva prints the
+    ;; data-audio-span attributes; audioProc.spcs (audioBuild) supplies the start times and the
+    ;; track, :audioSpanSrc (relative to audio/, on the span's first frame) or span-<id>.mp3.
+    (when (not (equal <frameAudioSpan "UnSpecified"))
+      (let (($srcOpt (if (equal <frameAudioSpanSrc "UnSpecified") "" (s-lex-format "[${<frameAudioSpanSrc}]"))))
+        (insert (s-lex-format "\
+    \\frameaudiospan${$srcOpt}{${<frameAudioSpan}}{${$frameLabelEncoded}}\n"))))
 
     ;;
     ;; If Title is not specified, it is passed in as blank
@@ -715,6 +735,8 @@ and side-effects are documented here
          (<frameFragile (or (plist-get <params :fragile) "UnSpecified"))
          (<frameOptions (or (plist-get <params :options) "UnSpecified"))
          (<frameAudio (or (plist-get <params :audio) "UnSpecified"))
+         (<frameAudioSpan (or (plist-get <params :audioSpan) "UnSpecified"))
+         (<frameAudioSpanSrc (or (plist-get <params :audioSpanSrc) "UnSpecified"))
          (<frameTransition (or (plist-get <params :transition) "UnSpecified"))
          (<frameOnLeave (or (plist-get <params :onLeave) "UnSpecified"))
          (<beamer (or (plist-get <params :beamer) "regular"))
@@ -777,6 +799,14 @@ and side-effects are documented here
         (insert (s-lex-format "\
     \\frameaudio{\"audio/${$frameLabelEncoded}.mp3\"}\n"))))
         )
+
+    ;; A span track over consecutive frames (RevealAudioSpanSlides): beamer.hva prints the
+    ;; data-audio-span attributes; audioProc.spcs (audioBuild) supplies the start times and the
+    ;; track, :audioSpanSrc (relative to audio/, on the span's first frame) or span-<id>.mp3.
+    (when (not (equal <frameAudioSpan "UnSpecified"))
+      (let (($srcOpt (if (equal <frameAudioSpanSrc "UnSpecified") "" (s-lex-format "[${<frameAudioSpanSrc}]"))))
+        (insert (s-lex-format "\
+    \\frameaudiospan${$srcOpt}{${<frameAudioSpan}}{${$frameLabelEncoded}}\n"))))
 
 
 
