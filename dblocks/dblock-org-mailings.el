@@ -135,9 +135,9 @@ Behaviour should be different based on what type of buffer we are in."
              ($mailingName)
              ($mailingBuf (current-buffer))
              ($mailingFile (buffer-file-name (current-buffer)))
-	     ($mailingParams (mtdt:mailing:params|from-buf $mailingBuf))
-             ($type (or (plist-get $mailingParams :type) nil))
              ($headersList)
+             ;; When the dblock is itself inside a #+BEGIN_COMMENT, do not nest another one.
+             ($inComment (org-in-block-p '("comment")))
              )
         ;;(setq $mailingName (mtdt:mailing:getName|with-file $mailingFile))
         ;;
@@ -156,7 +156,8 @@ Behaviour should be different based on what type of buffer we are in."
 
         ;;(insert (format "%s\n" $headersList))
 
-        (insert "#+BEGIN_COMMENT\n")
+        (unless $inComment
+          (insert "#+BEGIN_COMMENT\n"))
 
         (loop-for-each each $headersList
           ;; (insert (format "%s\n" each))
@@ -167,17 +168,23 @@ Behaviour should be different based on what type of buffer we are in."
             (selectLaTeX-ltr (cdr each)))
           )
 
-        (insert (s-lex-format
-                "  [[elisp:(find-file \"./mailing.ttytex\")][Visit ./mailing.ttytex]]"))
-        (insert (s-lex-format
-                " | [[elisp:(call-interactively 'org-msg-preview)][Browser Preview]]"))
-        (insert (s-lex-format
-                " | [[elisp:(message-mode)][message-mode]]"))
-        (insert (s-lex-format
-                " | [[elisp:(mtdt:setup-and-compose/with-curBuffer)][Compose]]"))
-        (insert (s-lex-format
-                 " | [[elisp:(mtdt:setup-and-originate/with-curBuffer)][Originate]]"))
-        (insert "\n#+END_COMMENT")
+        (insert " ")
+        ;; Only LaTeX based mailings have a ./mailing.ttytex next to them.
+        (when (and $mailingFile
+                   (file-exists-p (expand-file-name "mailing.ttytex" (file-name-directory $mailingFile))))
+          (insert " [[elisp:(find-file \"./mailing.ttytex\")][Visit ./mailing.ttytex]] |"))
+        (insert
+         " [[elisp:(call-interactively 'org-msg-preview)][Browser Preview]]")
+        (insert
+         " | [[elisp:(message-mode)][message-mode]]")
+        (insert
+         " | [[elisp:(b:mtdt:mfp/deriveAndSelect (buffer-file-name))][Derive+Select]]")
+        (insert
+         " | [[elisp:(b:mtdt:mfp/compose (buffer-file-name))][Compose]]")
+        (insert
+         " | [[elisp:(popup-menu (symbol-value (b:mtdt:menu:mailing:main|define)))][MTDT Menu]]")
+        (unless $inComment
+          (insert "\n#+END_COMMENT"))
         )
       )
 
